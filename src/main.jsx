@@ -1,54 +1,11 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles.css';
-
-const prompts = [
-  'My new superpower is ______, but only on Tuesdays.',
-  'The school talent show was cancelled after ______.',
-  'In my backpack you will always find ______.',
-  'The secret ingredient in Grandma’s cookies is ______.',
-  'Mission control, we have a problem: ______ is in space.'
-];
-const answers = [
-  'a disco-dancing dinosaur', '42 glittery pigeons', 'an aggressively polite robot',
-  'tiny socks for every occasion', 'a marshmallow meteor', 'my pet rock’s podcast',
-  'invisible confetti', 'a banana with big dreams', 'the world’s loudest whisper',
-  'a wizard who only knows one spell'
-];
-
-function App() {
-  const [prompt, setPrompt] = useState(0);
-  const [hand, setHand] = useState(answers.slice(0, 6));
-  const [picked, setPicked] = useState(null);
-  const [score, setScore] = useState(6);
-  const [toast, setToast] = useState('Pick the funniest card in your hand!');
-  const play = (card) => {
-    setPicked(card); setScore(v => v + 1); setToast('✨ Legendary combo! +1 Giggle Point');
-  };
-  const nextRound = () => {
-    setPrompt(v => (v + 1) % prompts.length);
-    setHand(prev => prev.map((c, i) => answers[(answers.indexOf(c) + i + 3) % answers.length]));
-    setPicked(null); setToast('Fresh prompt! Your turn to make it weird.');
-  };
-  return <main>
-    <div className="sparkles">✦ ✧ ✦ ✧ ✦</div>
-    <header>
-      <div className="logo"><span>✹</span> PROMPT <b>PARTY!</b></div>
-      <div className="room">ROOM <strong>FIZZ-POP</strong> <button onClick={() => setToast('Room code copied! (Pretend it did.)')}>⧉</button></div>
-      <div className="score"><span>YOUR GIGGLES</span><strong>{score}</strong><i>★</i></div>
-    </header>
-    <section className="stage">
-      <aside className="players"><p>PARTY PALS</p><div className="pal you"><span>😎</span><b>You</b><em>{score}</em></div><div className="pal"><span>🦄</span><b>Sprinkle</b><em>8</em></div><div className="pal"><span>👽</span><b>Zorp</b><em>7</em></div><div className="pal"><span>🤖</span><b>Beep</b><em>5</em></div><button className="invite" onClick={() => setToast('Invite link copied — bring more chaos!')}>+ Invite a pal</button></aside>
-      <div className="center">
-        <div className="round"><span>ROUND 4</span><div className="dots">● ● ○ ○ ○ ○ ○ ○</div><span>YOU’RE THE JUDGE</span></div>
-        <div className="prompt-card"><div className="card-badge">SILLY SENTENCE</div><p>{prompts[prompt].split('______')[0]}<mark>{picked || '______'}</mark>{prompts[prompt].split('______')[1]}</p><div className="card-corner">☻</div></div>
-        <div className="toast">{toast}</div>
-        <button className="next" onClick={nextRound}>NEW PROMPT <span>✦</span></button>
-      </div>
-      <aside className="vibes"><p>VIBE METER</p><div className="meter"><div></div></div><strong>MAXIMUM GOOFY</strong><div className="tip"><span>💡</span><p><b>PRO PARTY TIP</b>There are no wrong answers. Only legendary ones.</p></div></aside>
-    </section>
-    <section className="hand"><div className="hand-title"><span>YOUR HAND</span><small>Choose one answer card to play</small></div><div className="cards">{hand.map((card, i) => <button key={i} onClick={() => play(card)} className={'answer-card c'+i+(picked === card ? ' selected' : '')}><span>{card}</span><i>✦</i></button>)}</div></section>
-    <footer>FAMILY-FRIENDLY MAYHEM <span>•</span> MADE FOR GIGGLES <span>•</span> NO ACTUAL PIGEONS WERE GLITTERED</footer>
-  </main>
-}
-createRoot(document.getElementById('root')).render(<App />);
+const prompts=['At 3:14 a.m., I learned that ______ is not a personality trait.','My toxic trait is thinking ______ would fix everything.','The group chat went quiet after I admitted ______.','I would survive a haunted house if it had ______.','The worst thing to hear from your Uber driver: “So, about ______…”','Nothing says “I have my life together” like ______.'];
+const answers=['a suspiciously confident raccoon','two unread HR emails','a breakup playlist called “character development”','my password being “password2”','that one friend’s crypto advice','a feral little iced coffee','an ex with a podcast microphone','a legally distinct emotional support goblin','the phrase “it builds character”','my Notes app manifesto','a vape cloud shaped like regret','being perceived in public','a voice note that begins with “okay so don’t panic”','an unpaid parking ticket'];
+const shuffle=x=>[...x].sort(()=>Math.random()-.5), code=()=>Math.random().toString(36).slice(2,7).toUpperCase();
+function App(){const [view,setView]=useState('home'),[name,setName]=useState(localStorage.getItem('ad-name')||''),[room,setRoom]=useState(null),[join,setJoin]=useState(new URLSearchParams(location.search).get('room')||''),[mode,setMode]=useState('pass'),[round,setRound]=useState(0),[hand,setHand]=useState(()=>shuffle(answers).slice(0,6)),[picked,setPicked]=useState(null),[whisper,setWhisper]=useState('the house is listening');useEffect(()=>{let t=setInterval(()=>setWhisper(shuffle(['the house is listening','somebody brought secrets','no screenshots, coward','bad ideas welcome','the playlist knows too much'])[0]),3300);return()=>clearInterval(t)},[]);const enter=kind=>{let c=kind==='create'?code():join.trim().toUpperCase();if(!c||!name.trim())return;localStorage.setItem('ad-name',name);setRoom({code:c,host:name,mode,link:`${location.origin}${location.pathname}?room=${c}`});history.replaceState({},'',`?room=${c}`);setView('lobby')};if(view==='home')return <main className="home"><div className="noise"/><nav><b>AFTER<span>DARK</span></b><button onClick={()=>setView('join')}>ENTER A ROOM</button></nav><section className="hero"><small>A LATE-NIGHT VOTING GAME <i>18+</i></small><h1>MAKE IT<br/><em>WEIRD.</em></h1><p>Everybody contributes. Nobody gets exposed.<br/>Vote on the chaos. Blame the algorithm.</p><button className="primary" onClick={()=>setView('create')}>START A ROOM ✦</button><button className="link" onClick={()=>setView('join')}>I HAVE A CODE</button><div className="oracle">◉ {whisper}</div></section><div className="orbit a">NO<br/>SAINTS</div><div className="orbit b">DON’T<br/>BE<br/>BORING</div><footer>PASS THE PHONE <span>•</span> OR PLAY REMOTE <span>•</span> ANONYMOUS VOTES</footer></main>;
+if(view==='create'||view==='join'){let make=view==='create';return <main className="entry"><button className="close" onClick={()=>setView('home')}>×</button><section><b>AFTER<span>DARK</span></b><small>{make?'OPEN THE DOOR':'YOU’VE BEEN SUMMONED'}</small><h2>{make?'BUILD THE ROOM.':'ENTER THE ROOM.'}</h2><label>YOUR NAME<input autoFocus value={name} maxLength="18" onChange={e=>setName(e.target.value)} placeholder="What do your friends call you?"/></label>{!make&&<label>ROOM CODE<input value={join} maxLength="5" onChange={e=>setJoin(e.target.value.toUpperCase())} placeholder="FIVE LETTERS"/></label>}{make&&<><label>PLAY STYLE</label><div className="modes"><button className={mode==='pass'?'on':''} onClick={()=>setMode('pass')}><b>PASS THE PHONE</b><span>One device. Maximum suspicion.</span></button><button className={mode==='remote'?'on':''} onClick={()=>setMode('remote')}><b>REMOTE ROOM</b><span>Share a link. Gather anywhere.</span></button></div></>}<button disabled={!name.trim()||(!make&&!join.trim())} className="primary full" onClick={()=>enter(make?'create':'join')}>{make?'CREATE THE ROOM':'JOIN THE BAD DECISION'} ✦</button><p>By joining, you agree to be cool about it.</p></section></main>}
+if(view==='lobby')return <main className="lobby"><nav><b>AFTER<span>DARK</span></b><button onClick={()=>setView('home')}>LEAVE</button></nav><section><small>ROOM {room.code} · {room.mode==='pass'?'PASS THE PHONE':'REMOTE ROOM'}</small><h2>THE NIGHT IS<br/><em>YOUNG.</em></h2><div className="share"><span>{room.link}</span><button onClick={()=>navigator.clipboard?.writeText(room.link)}>COPY LINK</button></div><p>Send the link or read the code out loud. Everyone chooses a name; no one sees who wrote what.</p><div className="player"><b>{room.host.slice(0,1).toUpperCase()}</b><span><strong>{room.host}</strong><small>holding the keys</small></span><i/></div><button className="primary" onClick={()=>{setRound(Math.floor(Math.random()*prompts.length));setHand(shuffle(answers).slice(0,6));setPicked(null);setView('game')}}>START THE FIRST ROUND ✦</button><aside>Tip: for pass-the-phone, hand it to the next person when prompted and look away.</aside></section></main>;
+return <main className="game"><header><b>AFTER<span>DARK</span></b><small>ROUND <em>01</em> · ROOM {room.code}</small><small className="red">♢ ANONYMOUS MODE</small></header><section><small>THE PROMPT</small><article><label>TONIGHT’S QUESTION</label><h2>{prompts[round].split('______')[0]}<mark>{picked||'__________'}</mark>{prompts[round].split('______')[1]}</h2><footer>NO CONTEXT. NO MERCY.</footer></article>{!picked?<><p>Choose your answer. Your friends will see it, not you.</p><div className="cards">{hand.map(x=><button onClick={()=>setPicked(x)} key={x}>{x}<i>✦</i></button>)}</div></>:<div className="locked"><label>SUBMITTED<br/><b>ANONYMOUSLY</b></label><h3>LOCKED IN.</h3><p>Pass the phone. The next person gets their own secret choice.</p><button className="primary" onClick={()=>{setRound((round+1)%prompts.length);setHand(shuffle(answers).slice(0,6));setPicked(null)}}>NEXT SECRET ✦</button></div>}</section></main>}
+createRoot(document.getElementById('root')).render(<App/>);
